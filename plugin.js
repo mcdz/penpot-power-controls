@@ -11,7 +11,8 @@ const DEFAULT_SETTINGS = {
   maxZoom: 32,
   nudgeSmall: 1,
   nudgeBig: 8,
-  miniMode: false,
+  miniMode: true,
+  iconTabs: true,
 };
 
 function loadSettings() {
@@ -33,7 +34,7 @@ function saveSettings(next) {
 let settings = loadSettings();
 
 const FULL_SIZE = { width: 320, height: 580 };
-const MINI_SIZE = { width: 320, height: 200 };
+const MINI_SIZE = { width: 200, height: 200 };
 
 penpot.ui.open(
   'Power Controls',
