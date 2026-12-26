@@ -39,7 +39,15 @@
         user-select: none;
       }
 
+      .header-bar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+
       .tabs {
+        flex: 1;
         display: grid;
         grid-template-columns: repeat(5, 1fr);
         gap: 3px;
@@ -47,7 +55,45 @@
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 3px;
-        margin-bottom: 10px;
+      }
+
+      .mini-toggle {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 9px;
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .mini-toggle:hover { background: var(--surface-hover); }
+
+      .mini-bar {
+        display: none;
+        align-items: center;
+        gap: 5px;
+      }
+      body.mini-mode {
+        padding: 8px;
+      }
+      body.mini-mode .header-bar,
+      body.mini-mode .panel {
+        display: none !important;
+      }
+      body.mini-mode .mini-bar {
+        display: flex;
+      }
+      .mini-zoom-readout {
+        min-width: 48px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 12px;
       }
 
       .tab {
@@ -284,12 +330,24 @@
     </style>
   </head>
   <body>
-    <div class="tabs">
-      <button class="tab active" data-tab="zoom">Zoom</button>
-      <button class="tab" data-tab="align">Align</button>
-      <button class="tab" data-tab="frames">Frames</button>
-      <button class="tab" data-tab="tools">Tools</button>
-      <button class="tab" data-tab="settings">Opts</button>
+    <div class="mini-bar" id="miniBar">
+      <button class="btn" id="miniZoomOut" title="Zoom out">−</button>
+      <button class="btn mini-zoom-readout" id="miniZoomReset" title="Reset 100%">100%</button>
+      <button class="btn" id="miniZoomIn" title="Zoom in">+</button>
+      <button class="btn primary" id="miniFitAll" title="Fit all">Fit</button>
+      <button class="btn" id="miniFitSel" title="Fit selection" disabled>Sel</button>
+      <button class="mini-toggle" id="btnExpand" title="Expand panel">⤢</button>
+    </div>
+
+    <div class="header-bar">
+      <div class="tabs">
+        <button class="tab active" data-tab="zoom">Zoom</button>
+        <button class="tab" data-tab="align">Align</button>
+        <button class="tab" data-tab="frames">Frames</button>
+        <button class="tab" data-tab="tools">Tools</button>
+        <button class="tab" data-tab="settings">Opts</button>
+      </div>
+      <button class="mini-toggle" id="btnCollapse" title="Switch to mini bar">⤡</button>
     </div>
 
     <!-- ZOOM TAB -->
@@ -551,6 +609,19 @@
       document.getElementById('btnReset').onclick = () => send({ type: 'zoom-reset' });
       document.getElementById('btnFitAll').onclick = () => send({ type: 'zoom-fit-all' });
       document.getElementById('btnFitSel').onclick = () => send({ type: 'zoom-selection' });
+      document.getElementById('miniZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
+      document.getElementById('miniZoomOut').onclick = () => send({ type: 'step-zoom', direction: 'out' });
+      document.getElementById('miniZoomReset').onclick = () => send({ type: 'zoom-reset' });
+      document.getElementById('miniFitAll').onclick = () => send({ type: 'zoom-fit-all' });
+      document.getElementById('miniFitSel').onclick = () => send({ type: 'zoom-selection' });
+      document.getElementById('btnCollapse').onclick = () => {
+        document.body.classList.add('mini-mode');
+        send({ type: 'toggle-mini', miniMode: true });
+      };
+      document.getElementById('btnExpand').onclick = () => {
+        document.body.classList.remove('mini-mode');
+        send({ type: 'toggle-mini', miniMode: false });
+      };
       document.querySelectorAll('[data-zoom]').forEach((btn) => {
         btn.onclick = () => send({ type: 'set-zoom', zoom: Number(btn.dataset.zoom) });
       });
@@ -683,6 +754,7 @@
         document.getElementById('nBigLbl').textContent = currentSettings.nudgeBig;
         activeNudge = currentSettings.nudgeSmall;
         nActiveLbl.textContent = `${activeNudge}px`;
+        document.body.classList.toggle('mini-mode', !!currentSettings.miniMode);
       }
 
       function emitSettings() {
@@ -706,10 +778,13 @@
 
       // Incoming messages
       function setZoomLabel(zoom) {
-        document.getElementById('zoomValue').textContent = `${Math.round((zoom || 1) * 100)}%`;
+        const pct = `${Math.round((zoom || 1) * 100)}%`;
+        document.getElementById('zoomValue').textContent = pct;
+        document.getElementById('miniZoomReset').textContent = pct;
       }
       function setSelectionUI(count, colors) {
         document.getElementById('btnFitSel').disabled = !count;
+        document.getElementById('miniFitSel').disabled = !count;
         document.getElementById('selCountZoom').textContent = count || 0;
         if (colors !== undefined) renderColors(colors);
       }

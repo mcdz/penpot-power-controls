@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   maxZoom: 32,
   nudgeSmall: 1,
   nudgeBig: 8,
+  miniMode: false,
 };
 
 function loadSettings() {
@@ -31,10 +32,14 @@ function saveSettings(next) {
 
 let settings = loadSettings();
 
-penpot.ui.open('Power Controls', `${UI_BASE_URL}?theme=${penpot.theme}`, {
-  width: 320,
-  height: 580,
-});
+const FULL_SIZE = { width: 320, height: 580 };
+const MINI_SIZE = { width: 320, height: 58 };
+
+penpot.ui.open(
+  'Power Controls',
+  `${UI_BASE_URL}?theme=${penpot.theme}`,
+  settings.miniMode ? MINI_SIZE : FULL_SIZE
+);
 
 function clamp(val, min, max) {
   return Math.max(min, Math.min(max, val));
@@ -313,7 +318,16 @@ penpot.ui.onMessage((msg) => {
       break;
     }
 
-    // Settings
+    // Settings & Mini Mode
+    case 'toggle-mini': {
+      settings = { ...settings, miniMode: !!msg.miniMode };
+      saveSettings(settings);
+      const sz = settings.miniMode ? MINI_SIZE : FULL_SIZE;
+      penpot.ui.resize(sz.width, sz.height);
+      penpot.ui.sendMessage({ type: 'settings', settings });
+      break;
+    }
+
     case 'save-settings': {
       settings = { ...settings, ...msg.settings };
       saveSettings(settings);
