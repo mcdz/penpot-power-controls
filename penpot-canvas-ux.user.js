@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Penpot Canvas UX (Figma-Style Scroll & Auto-Sidebars)
 // @namespace    https://github.com/mcdz/penpot-power-controls
-// @version      1.2.0
-// @description  Native canvas scroll-to-zoom, Ctrl+Scroll vertical pan, Ctrl+Shift+Scroll horizontal pan, hide left sidebar, hide bottom color/typography bar, auto-expand right sidebar on selection, and toggleable Figma-inspired Sleek Minimal theme.
+// @version      1.3.0
+// @description  Native canvas scroll-to-zoom, Ctrl+Scroll vertical pan, Ctrl+Shift+Scroll horizontal pan, right-click drag to pan, hide left sidebar, hide bottom color/typography bar, auto-expand right sidebar on selection, and toggleable Figma-inspired Sleek Minimal theme.
 // @updateURL    https://mcdz.github.io/penpot-power-controls/penpot-canvas-ux.user.js
 // @downloadURL  https://mcdz.github.io/penpot-power-controls/penpot-canvas-ux.user.js
 // @match        https://design.penpot.app/*
@@ -15,6 +15,7 @@
   const STORAGE_KEY = 'penpot_canvas_ux_prefs_v1';
   const DEFAULTS = {
     figmaScroll: true,
+    rightDragPan: false,
     hideLeftSidebar: false,
     autoRightSidebar: false,
     hidePaletteBar: false,
@@ -419,7 +420,100 @@
     { capture: true, passive: false }
   );
 
-  // Keyboard shortcuts: Alt+L left sidebar, Alt+R auto right sidebar, Alt+C palette bar
+  // Right-click and drag to pan (synthesizes middle-button drag only after moving > 4px)
+  let rPanActive = false;
+  let rPanDragging = false;
+  let rPanStartX = 0;
+  let rPanStartY = 0;
+  let rPanTarget = null;
+  let rSuppressContext = false;
+
+  function dispatchMiddleEvent(type, target, src) {
+    target.dispatchEvent(
+      new MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+        clientX: src.clientX,
+        clientY: src.clientY,
+        screenX: src.screenX,
+        screenY: src.screenY,
+        button: 1,
+        buttons: type === 'mouseup' ? 0 : 4,
+      })
+    );
+  }
+
+  window.addEventListener(
+    'mousedown',
+    (e) => {
+      if (!prefs.rightDragPan || !e.isTrusted) return;
+      if (e.button !== 2) return;
+      if (!isCanvasTarget(e.target)) return;
+
+      rPanActive = true;
+      rPanDragging = false;
+      rPanStartX = e.clientX;
+      rPanStartY = e.clientY;
+      rPanTarget = e.target;
+    },
+    { capture: true }
+  );
+
+  window.addEventListener(
+    'mousemove',
+    (e) => {
+      if (!rPanActive || !e.isTrusted || !rPanTarget) return;
+      const dist = Math.hypot(e.clientX - rPanStartX, e.clientY - rPanStartY);
+      if (!rPanDragging && dist > 4) {
+        rPanDragging = true;
+        rSuppressContext = true;
+        dispatchMiddleEvent('mousedown', rPanTarget, {
+          clientX: rPanStartX,
+          clientY: rPanStartY,
+          screenX: e.screenX - (e.clientX - rPanStartX),
+          screenY: e.screenY - (e.clientY - rPanStartY),
+        });
+      }
+      if (rPanDragging) {
+        e.preventDefault();
+        e.stopPropagation();
+        dispatchMiddleEvent('mousemove', rPanTarget, e);
+      }
+    },
+    { capture: true, passive: false }
+  );
+
+  window.addEventListener(
+    'mouseup',
+    (e) => {
+      if (!rPanActive || !e.isTrusted) return;
+      if (e.button !== 2) return;
+      if (rPanDragging && rPanTarget) {
+        e.preventDefault();
+        e.stopPropagation();
+        dispatchMiddleEvent('mouseup', rPanTarget, e);
+      }
+      rPanActive = false;
+      rPanDragging = false;
+      rPanTarget = null;
+    },
+    { capture: true }
+  );
+
+  window.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (rSuppressContext) {
+        e.preventDefault();
+        e.stopPropagation();
+        rSuppressContext = false;
+      }
+    },
+    { capture: true }
+  );
+
+  // Keyboard shortcuts: Alt+L left sidebar, Alt+R auto right sidebar, Alt+C palette bar, Alt+T theme, Alt+P right-drag pan
   window.addEventListener('keydown', (e) => {
     if (!e.altKey) return;
     const key = e.key.toLowerCase();
@@ -448,6 +542,11 @@
       savePrefs();
       applyVisibility();
       syncUI();
+    } else if (key === 'p') {
+      e.preventDefault();
+      prefs.rightDragPan = !prefs.rightDragPan;
+      savePrefs();
+      syncUI();
     }
   });
 
@@ -460,10 +559,14 @@
   const menu = document.createElement('div');
   menu.id = 'ppc-ux-menu';
   menu.innerHTML = `
-    <div class="ppc-ux-title">Penpot Canvas UX v1.2</div>
+    <div class="ppc-ux-title">Penpot Canvas UX v1.3</div>
     <label class="ppc-ux-row">
       <span>Figma Scroll on Canvas</span>
       <input type="checkbox" id="ppc-ux-scroll" />
+    </label>
+    <label class="ppc-ux-row">
+      <span>Right-Click Drag Pan (Alt+P)</span>
+      <input type="checkbox" id="ppc-ux-rpan" />
     </label>
     <label class="ppc-ux-row">
       <span>Sleek Minimal Theme (Alt+T)</span>
@@ -495,11 +598,13 @@
 
   function syncUI() {
     const s = menu.querySelector('#ppc-ux-scroll');
+    const rp = menu.querySelector('#ppc-ux-rpan');
     const t = menu.querySelector('#ppc-ux-sleek');
     const l = menu.querySelector('#ppc-ux-left');
     const r = menu.querySelector('#ppc-ux-right');
     const p = menu.querySelector('#ppc-ux-palette');
     if (s) s.checked = !!prefs.figmaScroll;
+    if (rp) rp.checked = !!prefs.rightDragPan;
     if (t) t.checked = !!prefs.sleekTheme;
     if (l) l.checked = !!prefs.hideLeftSidebar;
     if (r) r.checked = !!prefs.autoRightSidebar;
@@ -515,6 +620,10 @@
 
     menu.querySelector('#ppc-ux-scroll').onchange = (e) => {
       prefs.figmaScroll = e.target.checked;
+      savePrefs();
+    };
+    menu.querySelector('#ppc-ux-rpan').onchange = (e) => {
+      prefs.rightDragPan = e.target.checked;
       savePrefs();
     };
     menu.querySelector('#ppc-ux-sleek').onchange = (e) => {
