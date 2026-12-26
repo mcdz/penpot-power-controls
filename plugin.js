@@ -27,7 +27,7 @@ function saveSettings(settings) {
 
 let settings = loadSettings();
 
-penpot.ui.open('Power Controls', `?theme=${penpot.theme}`, {
+penpot.ui.open('Power Controls', `index.html?theme=${penpot.theme}`, {
   width: 320,
   height: 520,
 });
