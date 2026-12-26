@@ -139,6 +139,65 @@
         opacity: 1;
         border-color: var(--accent);
       }
+      .mini-hscroll-overlay {
+        position: fixed;
+        top: 8px;
+        right: 8px;
+        z-index: 10;
+        height: 28px;
+        padding: 0 9px;
+        border-radius: 8px;
+        background: rgba(24, 24, 27, 0.72);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 700;
+        cursor: ew-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        opacity: 0.8;
+        transition: opacity 0.15s ease, border-color 0.15s ease;
+      }
+      [data-theme="light"] .mini-hscroll-overlay {
+        background: rgba(255, 255, 255, 0.82);
+      }
+      .mini-hscroll-overlay:hover {
+        opacity: 1;
+        border-color: var(--accent);
+      }
+
+      .mouse-btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .mouse-btn {
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--bg);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        cursor: ns-resize;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      }
+      .mouse-btn.horiz {
+        cursor: ew-resize;
+      }
+      .mouse-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+        background: var(--surface-hover);
+      }
 
       .tab {
         border: none;
@@ -377,6 +436,7 @@
     <div class="mini-bar" id="miniBar">
       <div class="mini-touch-pad" id="miniTouchPad" title="Scroll: Zoom · Ctrl+Scroll: Up/Down · Ctrl+Shift+Scroll: Left/Right · Drag: Pan · Double-click: Reset 100%">100%</div>
       <button class="mini-expand-overlay" id="btnExpand" title="Expand panel">⤢</button>
+      <div class="mini-hscroll-overlay" id="miniHScroll" title="Hover & scroll here to pan left / right">↔ Scroll</div>
     </div>
 
     <div class="header-bar">
@@ -399,6 +459,10 @@
             <b>Scroll</b>: Zoom · <b>Drag</b>: Pan<br />
             <b>Ctrl+Scroll</b>: Up/Down · <b>Ctrl+Shift+Scroll</b>: Left/Right
           </div>
+        </div>
+        <div class="mouse-btns">
+          <div class="mouse-btn" id="scrollVertBtn" title="Hover & scroll here to pan up / down">↕ Scroll Up/Down</div>
+          <div class="mouse-btn horiz" id="scrollHorizBtn" title="Hover & scroll here to pan left / right">↔ Scroll Left/Right</div>
         </div>
       </div>
 
@@ -642,6 +706,28 @@
 
       bindTouchPad(document.getElementById('zoomPad'));
       bindTouchPad(document.getElementById('miniTouchPad'));
+
+      function bindAxisScroll(el, axis) {
+        el.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const inv = currentSettings.invertScroll ? -1 : 1;
+            const d = (e.deltaY || e.deltaX) * inv;
+            if (axis === 'v') {
+              send({ type: 'pan', dx: 0, dy: d });
+            } else {
+              send({ type: 'pan', dx: d, dy: 0 });
+            }
+          },
+          { passive: false }
+        );
+      }
+
+      bindAxisScroll(document.getElementById('scrollVertBtn'), 'v');
+      bindAxisScroll(document.getElementById('scrollHorizBtn'), 'h');
+      bindAxisScroll(document.getElementById('miniHScroll'), 'h');
 
       // Zoom controls
       document.getElementById('btnZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
