@@ -138,6 +138,35 @@ function applyGapSpacing(axis, gap) {
   }
 }
 
+function applyGridArrange({ cols, gapH, gapV }) {
+  const sel = [...penpot.selection];
+  if (sel.length < 2) return 0;
+  const c = Math.max(1, Math.floor(Number(cols) || 1));
+  const gh = Number(gapH) || 0;
+  const gv = Number(gapV) || 0;
+
+  // Sort in reading order (top-to-bottom, left-to-right)
+  sel.sort((a, b) => (Math.abs(a.y - b.y) < 10 ? a.x - b.x : a.y - b.y));
+
+  const originX = Math.min(...sel.map((s) => s.x));
+  const originY = Math.min(...sel.map((s) => s.y));
+
+  let cursorY = originY;
+  for (let rowStart = 0; rowStart < sel.length; rowStart += c) {
+    const row = sel.slice(rowStart, rowStart + c);
+    let cursorX = originX;
+    let rowMaxH = 0;
+    for (const item of row) {
+      item.x = cursorX;
+      item.y = cursorY;
+      cursorX += item.width + gh;
+      if (item.height > rowMaxH) rowMaxH = item.height;
+    }
+    cursorY += rowMaxH + gv;
+  }
+  return sel.length;
+}
+
 function applyBulkRename({ prefix, suffix, autoNumber, startAt, pad }) {
   const sel = [...penpot.selection];
   if (!sel.length) return 0;
@@ -256,6 +285,14 @@ penpot.ui.onMessage((msg) => {
 
     case 'space-gap': {
       applyGapSpacing(msg.axis, msg.gap);
+      break;
+    }
+
+    case 'grid-arrange': {
+      const count = applyGridArrange(msg);
+      if (count > 0) {
+        penpot.ui.sendMessage({ type: 'toast', text: `Arranged ${count} item(s) into grid` });
+      }
       break;
     }
 
