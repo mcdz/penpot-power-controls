@@ -33,7 +33,7 @@ function saveSettings(next) {
 let settings = loadSettings();
 
 const FULL_SIZE = { width: 320, height: 580 };
-const MINI_SIZE = { width: 300, height: 52 };
+const MINI_SIZE = { width: 240, height: 200 };
 
 penpot.ui.open(
   'Power Controls',
