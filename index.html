@@ -77,7 +77,8 @@
       .mini-bar {
         display: none;
         align-items: center;
-        gap: 5px;
+        gap: 6px;
+        height: 36px;
       }
       body.mini-mode {
         padding: 8px;
@@ -89,12 +90,23 @@
       body.mini-mode .mini-bar {
         display: flex;
       }
-      .mini-zoom-readout {
-        min-width: 48px;
-        text-align: center;
+      .mini-touch-pad {
+        flex: 1;
+        height: 36px;
+        border: 1.5px dashed var(--border);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         font-weight: 700;
-        font-size: 12px;
+        font-size: 13px;
+        letter-spacing: -0.01em;
+        cursor: grab;
+        background: radial-gradient(circle at center, rgba(124, 58, 237, 0.12), transparent 72%);
+        transition: border-color 0.15s ease;
       }
+      .mini-touch-pad:hover { border-color: var(--accent); }
+      .mini-touch-pad:active { cursor: grabbing; }
 
       .tab {
         border: none;
@@ -331,12 +343,8 @@
   </head>
   <body>
     <div class="mini-bar" id="miniBar">
-      <button class="btn" id="miniZoomOut" title="Zoom out">−</button>
-      <button class="btn mini-zoom-readout" id="miniZoomReset" title="Reset 100%">100%</button>
-      <button class="btn" id="miniZoomIn" title="Zoom in">+</button>
-      <button class="btn primary" id="miniFitAll" title="Fit all">Fit</button>
-      <button class="btn" id="miniFitSel" title="Fit selection" disabled>Sel</button>
-      <button class="mini-toggle" id="btnExpand" title="Expand panel">⤢</button>
+      <div class="mini-touch-pad" id="miniTouchPad" title="Scroll: Zoom · Ctrl+Scroll: Up/Down · Ctrl+Shift+Scroll: Left/Right · Drag: Pan · Double-click: Reset 100%">100%</div>
+      <button class="mini-toggle" id="btnExpand" title="Expand panel" style="height:36px;width:32px;">⤢</button>
     </div>
 
     <div class="header-bar">
@@ -561,47 +569,47 @@
         });
       });
 
-      // Zoom pad with Figma-style scroll modifiers
-      const zoomPad = document.getElementById('zoomPad');
-      zoomPad.addEventListener(
-        'wheel',
-        (e) => {
-          e.preventDefault();
-          const inv = currentSettings.invertScroll ? -1 : 1;
-          if (e.ctrlKey && e.shiftKey) {
-            // Ctrl + Shift + Scroll => horizontal pan
-            send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
-          } else if (e.ctrlKey) {
-            // Ctrl + Scroll => vertical pan
-            send({ type: 'pan', dx: 0, dy: e.deltaY * inv });
-          } else if (e.shiftKey) {
-            // Shift + Scroll => horizontal pan
-            send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
-          } else {
-            // Plain Scroll => smooth zoom
-            send({ type: 'wheel-zoom', deltaY: e.deltaY });
-          }
-        },
-        { passive: false }
-      );
+      // Reusable Figma-style wheel + drag + dblclick binding for both pads
+      function bindTouchPad(el) {
+        el.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const inv = currentSettings.invertScroll ? -1 : 1;
+            if (e.ctrlKey && e.shiftKey) {
+              send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
+            } else if (e.ctrlKey) {
+              send({ type: 'pan', dx: 0, dy: e.deltaY * inv });
+            } else if (e.shiftKey) {
+              send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
+            } else {
+              send({ type: 'wheel-zoom', deltaY: e.deltaY });
+            }
+          },
+          { passive: false }
+        );
 
-      let dragging = false, lastX = 0, lastY = 0;
-      zoomPad.addEventListener('pointerdown', (e) => {
-        dragging = true;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        zoomPad.setPointerCapture(e.pointerId);
-      });
-      zoomPad.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = lastX - e.clientX;
-        const dy = lastY - e.clientY;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        send({ type: 'pan', dx, dy });
-      });
-      zoomPad.addEventListener('pointerup', () => { dragging = false; });
-      zoomPad.addEventListener('dblclick', () => send({ type: 'zoom-reset' }));
+        let dragging = false, lastX = 0, lastY = 0;
+        el.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          el.setPointerCapture(e.pointerId);
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = lastX - e.clientX;
+          const dy = lastY - e.clientY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          send({ type: 'pan', dx, dy });
+        });
+        el.addEventListener('pointerup', () => { dragging = false; });
+        el.addEventListener('dblclick', () => send({ type: 'zoom-reset' }));
+      }
+
+      bindTouchPad(document.getElementById('zoomPad'));
+      bindTouchPad(document.getElementById('miniTouchPad'));
 
       // Zoom controls
       document.getElementById('btnZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
@@ -609,11 +617,6 @@
       document.getElementById('btnReset').onclick = () => send({ type: 'zoom-reset' });
       document.getElementById('btnFitAll').onclick = () => send({ type: 'zoom-fit-all' });
       document.getElementById('btnFitSel').onclick = () => send({ type: 'zoom-selection' });
-      document.getElementById('miniZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
-      document.getElementById('miniZoomOut').onclick = () => send({ type: 'step-zoom', direction: 'out' });
-      document.getElementById('miniZoomReset').onclick = () => send({ type: 'zoom-reset' });
-      document.getElementById('miniFitAll').onclick = () => send({ type: 'zoom-fit-all' });
-      document.getElementById('miniFitSel').onclick = () => send({ type: 'zoom-selection' });
       document.getElementById('btnCollapse').onclick = () => {
         document.body.classList.add('mini-mode');
         send({ type: 'toggle-mini', miniMode: true });
@@ -780,11 +783,10 @@
       function setZoomLabel(zoom) {
         const pct = `${Math.round((zoom || 1) * 100)}%`;
         document.getElementById('zoomValue').textContent = pct;
-        document.getElementById('miniZoomReset').textContent = pct;
+        document.getElementById('miniTouchPad').textContent = pct;
       }
       function setSelectionUI(count, colors) {
         document.getElementById('btnFitSel').disabled = !count;
-        document.getElementById('miniFitSel').disabled = !count;
         document.getElementById('selCountZoom').textContent = count || 0;
         if (colors !== undefined) renderColors(colors);
       }
