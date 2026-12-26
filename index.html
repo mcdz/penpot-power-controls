@@ -259,6 +259,34 @@
         margin: 0 0 8px 0;
       }
 
+      .section-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 8px 0;
+      }
+      .section-header-row .section-title {
+        margin: 0;
+      }
+      .sel-badge {
+        min-width: 22px;
+        height: 18px;
+        padding: 0 6px;
+        border-radius: 5px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sel-badge.empty {
+        background: var(--bg);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
       .collapsible-header {
         display: flex;
         align-items: center;
@@ -578,7 +606,10 @@
     <!-- ALIGN & SPACE TAB -->
     <div id="panel-align" class="panel">
       <div class="card">
-        <div class="section-title">Exact Gap Spacing (px)</div>
+        <div class="section-header-row">
+          <div class="section-title">Exact Gap Spacing (px)</div>
+          <span class="sel-badge empty" id="selBadgeGap" title="Selected items">0</span>
+        </div>
         <div class="row" style="margin-bottom: 6px;">
           <input type="number" id="gapInput" value="40" step="1" />
           <button class="btn primary gap-btn" id="btnSpaceH" title="Space horizontally">↔</button>
@@ -594,10 +625,13 @@
       </div>
 
       <div class="card">
-        <div class="section-title">Grid Arrange (Rows & Columns)</div>
+        <div class="section-header-row">
+          <div class="section-title">Grid Arrange (Rows & Columns)</div>
+          <span class="sel-badge empty" id="selBadgeGrid" title="Selected items">0</span>
+        </div>
         <div class="row" style="margin-bottom: 6px;">
           <span style="font-size:11px;color:var(--muted);white-space:nowrap;">Per row</span>
-          <input type="number" id="gridCols" value="4" min="1" step="1" style="max-width:64px;" />
+          <input type="text" id="gridCols" value="4" title="Supports integer math: e.g. 50/10, 2+2, 3*4" style="max-width:68px;" />
           <button class="btn primary" id="btnGridArrange">Arrange</button>
         </div>
         <div class="row">
@@ -892,10 +926,46 @@
       gridGapV.addEventListener('input', () => {
         if (gridLocked) gridGapH.value = gridGapV.value;
       });
+      // Safe integer math evaluator (+, -, *, /) — no eval()
+      function evalIntMath(raw, fallback = 1) {
+        const s = String(raw || '').trim().replace(/\s+/g, '');
+        if (!s) return fallback;
+        // Plain number
+        if (/^-?\d+$/.test(s)) return parseInt(s, 10);
+        // Simple binary expression: e.g. 50/10, 12-4, 3*4, 2+2
+        const m = s.match(/^(-?\d+)([+\-*/])(-?\d+)$/);
+        if (!m) {
+          const parsed = parseInt(s, 10);
+          return Number.isFinite(parsed) ? parsed : fallback;
+        }
+        const a = parseInt(m[1], 10);
+        const op = m[2];
+        const b = parseInt(m[3], 10);
+        if (op === '+') return a + b;
+        if (op === '-') return a - b;
+        if (op === '*') return a * b;
+        if (op === '/') return b === 0 ? fallback : Math.round(a / b);
+        return fallback;
+      }
+
+      const gridColsInput = document.getElementById('gridCols');
+      function resolveGridCols() {
+        const val = Math.max(1, evalIntMath(gridColsInput.value, 4));
+        gridColsInput.value = val;
+        return val;
+      }
+      gridColsInput.addEventListener('blur', resolveGridCols);
+      gridColsInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          resolveGridCols();
+          gridColsInput.blur();
+        }
+      });
+
       document.getElementById('btnGridArrange').onclick = () => {
         send({
           type: 'grid-arrange',
-          cols: Number(document.getElementById('gridCols').value) || 1,
+          cols: resolveGridCols(),
           gapH: Number(gridGapH.value) || 0,
           gapV: Number(gridGapV.value) || 0,
         });
@@ -1063,8 +1133,16 @@
         document.getElementById('miniTouchPad').textContent = pct;
       }
       function setSelectionUI(count, colors) {
-        document.getElementById('btnFitSel').disabled = !count;
-        document.getElementById('selCountZoom').textContent = count || 0;
+        const n = count || 0;
+        document.getElementById('btnFitSel').disabled = !n;
+        document.getElementById('selCountZoom').textContent = n;
+        ['selBadgeGap', 'selBadgeGrid'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = n;
+            el.classList.toggle('empty', n === 0);
+          }
+        });
         if (colors !== undefined) renderColors(colors);
       }
 
