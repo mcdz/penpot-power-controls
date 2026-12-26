@@ -1,0 +1,9 @@
+{
+  "name": "Penpot Power Controls",
+  "description": "Figma-inspired zoom pad, frame navigation, and extensible workspace settings for Penpot.",
+  "code": "plugin.js",
+  "permissions": [
+    "content:read",
+    "content:write"
+  ]
+}

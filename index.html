@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Power Controls</title>
+    <style>
+      :root {
+        --bg: #18181b;
+        --surface: #27272a;
+        --surface-hover: #323238;
+        --border: #3f3f46;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #7c3aed;
+        --accent-hover: #6d28d9;
+      }
+
+      [data-theme="light"] {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-hover: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #6d28d9;
+        --accent-hover: #5b21b6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 12px;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 12px;
+        user-select: none;
+      }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        margin-bottom: 12px;
+      }
+
+      .tab {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        padding: 6px 8px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.15s ease;
+      }
+
+      .tab.active {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .panel.active {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+      }
+
+      .zoom-pad {
+        height: 150px;
+        border: 1.5px dashed var(--border);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-align: center;
+        padding: 12px;
+        cursor: grab;
+        background: radial-gradient(circle at center, rgba(124, 58, 237, 0.08), transparent 70%);
+        transition: border-color 0.15s ease;
+      }
+
+      .zoom-pad:hover {
+        border-color: var(--accent);
+      }
+
+      .zoom-pad:active {
+        cursor: grabbing;
+      }
+
+      .zoom-value {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      button.btn {
+        flex: 1;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 7px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.12s ease;
+      }
+
+      button.btn:hover:not(:disabled) {
+        background: var(--surface-hover);
+      }
+
+      button.btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      button.btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      button.btn.primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 10px;
+      }
+
+      .field:last-child {
+        margin-bottom: 0;
+      }
+
+      .field-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 0;
+      }
+
+      .boards-list {
+        max-height: 310px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .board-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 8px 10px;
+        cursor: pointer;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .board-item:hover {
+        border-color: var(--accent);
+        background: var(--surface-hover);
+      }
+
+      .board-size {
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+        margin-left: 8px;
+      }
+
+      .note {
+        font-size: 10.5px;
+        color: var(--muted);
+        line-height: 1.45;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tabs">
+      <button class="tab active" data-tab="zoom">Zoom</button>
+      <button class="tab" data-tab="frames">Frames</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- ZOOM TAB -->
+    <div id="panel-zoom" class="panel active">
+      <div class="card">
+        <div id="zoomPad" class="zoom-pad" title="Scroll to zoom, drag to pan">
+          <div id="zoomValue" class="zoom-value">100%</div>
+          <div class="hint">
+            Scroll here to zoom in/out<br />Drag here to pan canvas
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="btnZoomOut">− 20%</button>
+        <button class="btn" id="btnReset">100%</button>
+        <button class="btn" id="btnZoomIn">+ 25%</button>
+      </div>
+
+      <div class="grid-4">
+        <button class="btn" data-zoom="0.25">25%</button>
+        <button class="btn" data-zoom="0.5">50%</button>
+        <button class="btn" data-zoom="2">200%</button>
+        <button class="btn" data-zoom="4">400%</button>
+      </div>
+
+      <div class="row">
+        <button class="btn primary" id="btnFitAll">Fit All</button>
+        <button class="btn" id="btnFitSel" disabled>Fit Selection</button>
+      </div>
+
+      <div class="note">
+        <strong>Tip:</strong> Due to Penpot's plugin sandbox, wheel events on the
+        main canvas are controlled by Penpot itself (<code>Ctrl/Cmd + Scroll</code>).
+        Use the pad above for direct wheel-to-zoom without holding modifier keys.
+      </div>
+    </div>
+
+    <!-- FRAMES TAB -->
+    <div id="panel-frames" class="panel">
+      <div class="row">
+        <button class="btn" id="btnPrevFrame">← Prev</button>
+        <button class="btn" id="btnNextFrame">Next →</button>
+        <button class="btn" id="btnRefreshFrames">Refresh</button>
+      </div>
+      <div id="boardsList" class="boards-list"></div>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div id="panel-settings" class="panel">
+      <div class="card">
+        <div class="field">
+          <div class="field-label">
+            <span>Scroll Zoom Sensitivity</span>
+            <span id="sensVal">0.14</span>
+          </div>
+          <input type="range" id="sensRange" min="0.04" max="0.4" step="0.01" value="0.14" />
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Pan Drag Speed</span>
+            <span id="panVal">1.0×</span>
+          </div>
+          <input type="range" id="panRange" min="0.5" max="3" step="0.1" value="1" />
+        </div>
+
+        <div class="toggle-row">
+          <span style="font-weight: 600">Invert Scroll Direction</span>
+          <input type="checkbox" id="invertToggle" />
+        </div>
+      </div>
+
+      <button class="btn" id="btnResetSettings">Reset Defaults</button>
+
+      <div class="note">
+        Settings are saved inside Penpot via <code>localStorage</code>. Add more
+        tabs here anytime (quick export, nudge presets, alignment tools).
+      </div>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      document.documentElement.dataset.theme = params.get('theme') || 'dark';
+
+      const send = (msg) => parent.postMessage(msg, '*');
+
+      let currentBoards = [];
+      let currentBoardIdx = -1;
+
+      // Tabs
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+          if (btn.dataset.tab === 'frames') send({ type: 'refresh-boards' });
+        });
+      });
+
+      // Zoom pad (wheel to zoom + drag to pan)
+      const zoomPad = document.getElementById('zoomPad');
+      zoomPad.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          send({ type: 'wheel-zoom', deltaY: e.deltaY });
+        },
+        { passive: false }
+      );
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      zoomPad.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        zoomPad.setPointerCapture(e.pointerId);
+      });
+      zoomPad.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = lastX - e.clientX;
+        const dy = lastY - e.clientY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        send({ type: 'pan', dx, dy });
+      });
+      zoomPad.addEventListener('pointerup', () => {
+        dragging = false;
+      });
+      zoomPad.addEventListener('dblclick', () => send({ type: 'zoom-reset' }));
+
+      // Controls
+      document.getElementById('btnZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
+      document.getElementById('btnZoomOut').onclick = () => send({ type: 'step-zoom', direction: 'out' });
+      document.getElementById('btnReset').onclick = () => send({ type: 'zoom-reset' });
+      document.getElementById('btnFitAll').onclick = () => send({ type: 'zoom-fit-all' });
+      document.getElementById('btnFitSel').onclick = () => send({ type: 'zoom-selection' });
+
+      document.querySelectorAll('[data-zoom]').forEach((btn) => {
+        btn.addEventListener('click', () => send({ type: 'set-zoom', zoom: Number(btn.dataset.zoom) }));
+      });
+
+      // Frames
+      function renderBoards(boards) {
+        currentBoards = boards || [];
+        const list = document.getElementById('boardsList');
+        list.innerHTML = '';
+        if (!currentBoards.length) {
+          list.innerHTML = '<div class="hint" style="padding:10px;text-align:center;">No top-level boards on this page.</div>';
+          return;
+        }
+        currentBoards.forEach((b, idx) => {
+          const item = document.createElement('button');
+          item.className = 'board-item';
+          item.innerHTML = `<span>${b.name}</span><span class="board-size">${b.w}×${b.h}</span>`;
+          item.onclick = () => {
+            currentBoardIdx = idx;
+            send({ type: 'focus-board', boardId: b.id });
+          };
+          list.appendChild(item);
+        });
+      }
+
+      document.getElementById('btnRefreshFrames').onclick = () => send({ type: 'refresh-boards' });
+      document.getElementById('btnPrevFrame').onclick = () => {
+        if (!currentBoards.length) return;
+        currentBoardIdx = (currentBoardIdx - 1 + currentBoards.length) % currentBoards.length;
+        send({ type: 'focus-board', boardId: currentBoards[currentBoardIdx].id });
+      };
+      document.getElementById('btnNextFrame').onclick = () => {
+        if (!currentBoards.length) return;
+        currentBoardIdx = (currentBoardIdx + 1) % currentBoards.length;
+        send({ type: 'focus-board', boardId: currentBoards[currentBoardIdx].id });
+      };
+
+      // Settings
+      const sensRange = document.getElementById('sensRange');
+      const sensVal = document.getElementById('sensVal');
+      const panRange = document.getElementById('panRange');
+      const panVal = document.getElementById('panVal');
+      const invertToggle = document.getElementById('invertToggle');
+
+      function applySettingsUI(s) {
+        sensRange.value = s.sensitivity;
+        sensVal.textContent = Number(s.sensitivity).toFixed(2);
+        panRange.value = s.panSpeed;
+        panVal.textContent = `${Number(s.panSpeed).toFixed(1)}×`;
+        invertToggle.checked = !!s.invertScroll;
+      }
+
+      function emitSettings() {
+        const s = {
+          sensitivity: Number(sensRange.value),
+          panSpeed: Number(panRange.value),
+          invertScroll: invertToggle.checked,
+        };
+        applySettingsUI(s);
+        send({ type: 'save-settings', settings: s });
+      }
+
+      sensRange.addEventListener('input', emitSettings);
+      panRange.addEventListener('input', emitSettings);
+      invertToggle.addEventListener('change', emitSettings);
+      document.getElementById('btnResetSettings').onclick = () => send({ type: 'reset-settings' });
+
+      // Incoming messages from plugin sandbox
+      function setZoomLabel(zoom) {
+        document.getElementById('zoomValue').textContent = `${Math.round((zoom || 1) * 100)}%`;
+      }
+
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'state') {
+          setZoomLabel(msg.zoom);
+          document.getElementById('btnFitSel').disabled = !msg.selectionCount;
+          if (msg.settings) applySettingsUI(msg.settings);
+          if (msg.theme) document.documentElement.dataset.theme = msg.theme;
+          renderBoards(msg.boards);
+        } else if (msg.type === 'zoom') {
+          setZoomLabel(msg.zoom);
+        } else if (msg.type === 'selection') {
+          document.getElementById('btnFitSel').disabled = !msg.selectionCount;
+        } else if (msg.type === 'boards') {
+          renderBoards(msg.boards);
+        } else if (msg.type === 'settings') {
+          applySettingsUI(msg.settings);
+        } else if (msg.type === 'theme') {
+          document.documentElement.dataset.theme = msg.theme;
+        }
+      });
+
+      send({ type: 'init' });
+    </script>
+  </body>
+</html>
