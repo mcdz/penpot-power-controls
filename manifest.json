@@ -1,7 +1,7 @@
 {
   "name": "Penpot Power Controls",
-  "description": "Figma-inspired zoom pad, frame navigation, and extensible workspace settings for Penpot.",
-  "code": "plugin.js",
+  "description": "Figma-inspired zoom pad, scroll modifiers, exact gap spacing, align tools, frame jumper, bulk rename, and colors for Penpot.",
+  "code": "https://mcdz.github.io/penpot-power-controls/plugin.js",
   "permissions": [
     "content:read",
     "content:write"

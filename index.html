@@ -27,13 +27,11 @@
         --accent-hover: #5b21b6;
       }
 
-      * {
-        box-sizing: border-box;
-      }
+      * { box-sizing: border-box; }
 
       body {
         margin: 0;
-        padding: 12px;
+        padding: 10px;
         font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background: var(--bg);
         color: var(--text);
@@ -43,22 +41,22 @@
 
       .tabs {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 3px;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 3px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
 
       .tab {
         border: none;
         background: transparent;
         color: var(--muted);
-        padding: 6px 8px;
+        padding: 6px 2px;
         border-radius: 7px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
         cursor: pointer;
         transition: 0.15s ease;
@@ -69,21 +67,27 @@
         color: #fff;
       }
 
-      .panel {
-        display: none;
-      }
-
+      .panel { display: none; }
       .panel.active {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
 
       .card {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 11px;
         padding: 10px;
+      }
+
+      .section-title {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 0 0 8px 0;
       }
 
       .zoom-pad {
@@ -94,21 +98,15 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 6px;
+        gap: 5px;
         text-align: center;
-        padding: 12px;
+        padding: 10px;
         cursor: grab;
-        background: radial-gradient(circle at center, rgba(124, 58, 237, 0.08), transparent 70%);
-        transition: border-color 0.15s ease;
+        background: radial-gradient(circle at center, rgba(124, 58, 237, 0.09), transparent 72%);
       }
 
-      .zoom-pad:hover {
-        border-color: var(--accent);
-      }
-
-      .zoom-pad:active {
-        cursor: grabbing;
-      }
+      .zoom-pad:hover { border-color: var(--accent); }
+      .zoom-pad:active { cursor: grabbing; }
 
       .zoom-value {
         font-size: 28px;
@@ -118,63 +116,59 @@
 
       .hint {
         color: var(--muted);
-        font-size: 11px;
+        font-size: 10.5px;
         line-height: 1.4;
       }
 
-      .row {
-        display: flex;
-        gap: 6px;
-      }
-
-      .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 6px;
-      }
+      .row { display: flex; gap: 6px; align-items: center; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 
       button.btn {
         flex: 1;
         border: 1px solid var(--border);
         background: var(--surface);
         color: var(--text);
-        border-radius: 8px;
-        padding: 7px 8px;
+        border-radius: 7px;
+        padding: 6px 6px;
         font-size: 11px;
         font-weight: 600;
         cursor: pointer;
         transition: 0.12s ease;
       }
 
-      button.btn:hover:not(:disabled) {
-        background: var(--surface-hover);
-      }
-
-      button.btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-      }
-
+      button.btn:hover:not(:disabled) { background: var(--surface-hover); }
+      button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
       button.btn.primary {
         background: var(--accent);
         border-color: var(--accent);
         color: #fff;
       }
+      button.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
 
-      button.btn.primary:hover {
-        background: var(--accent-hover);
+      input[type="number"], input[type="text"] {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 6px 8px;
+        font-size: 11.5px;
+        outline: none;
+      }
+
+      input[type="number"]:focus, input[type="text"]:focus {
+        border-color: var(--accent);
       }
 
       .field {
         display: flex;
         flex-direction: column;
         gap: 4px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
-
-      .field:last-child {
-        margin-bottom: 0;
-      }
+      .field:last-child { margin-bottom: 0; }
 
       .field-label {
         display: flex;
@@ -183,20 +177,25 @@
         font-weight: 600;
       }
 
-      input[type="range"] {
-        width: 100%;
-        accent-color: var(--accent);
-      }
+      input[type="range"] { width: 100%; accent-color: var(--accent); }
 
       .toggle-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 4px 0;
+        padding: 3px 0;
+      }
+
+      .nudge-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        width: 132px;
+        margin: 0 auto;
       }
 
       .boards-list {
-        max-height: 310px;
+        max-height: 360px;
         overflow-y: auto;
         display: flex;
         flex-direction: column;
@@ -210,19 +209,17 @@
         border: 1px solid var(--border);
         background: var(--bg);
         color: var(--text);
-        border-radius: 8px;
-        padding: 8px 10px;
+        border-radius: 7px;
+        padding: 7px 9px;
         cursor: pointer;
         text-align: left;
         font-size: 11px;
         font-weight: 500;
       }
-
       .board-item:hover {
         border-color: var(--accent);
         background: var(--surface-hover);
       }
-
       .board-size {
         color: var(--muted);
         font-size: 10px;
@@ -230,31 +227,79 @@
         margin-left: 8px;
       }
 
+      .colors-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .swatch {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        border-radius: 6px;
+        padding: 4px 6px;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .swatch:hover { border-color: var(--accent); }
+      .swatch-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid rgba(255,255,255,0.2);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+        padding: 7px 10px;
+        border-radius: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .toast.show { opacity: 1; }
+
       .note {
-        font-size: 10.5px;
+        font-size: 10px;
         color: var(--muted);
         line-height: 1.45;
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 8px 10px;
+        border-radius: 9px;
+        padding: 7px 9px;
       }
     </style>
   </head>
   <body>
     <div class="tabs">
       <button class="tab active" data-tab="zoom">Zoom</button>
+      <button class="tab" data-tab="align">Align</button>
       <button class="tab" data-tab="frames">Frames</button>
-      <button class="tab" data-tab="settings">Settings</button>
+      <button class="tab" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="settings">Opts</button>
     </div>
 
     <!-- ZOOM TAB -->
     <div id="panel-zoom" class="panel active">
       <div class="card">
-        <div id="zoomPad" class="zoom-pad" title="Scroll to zoom, drag to pan">
+        <div id="zoomPad" class="zoom-pad" title="Scroll to zoom, Ctrl+Scroll vertical pan, Ctrl+Shift+Scroll horizontal pan">
           <div id="zoomValue" class="zoom-value">100%</div>
           <div class="hint">
-            Scroll here to zoom in/out<br />Drag here to pan canvas
+            <b>Scroll</b>: Zoom · <b>Drag</b>: Pan<br />
+            <b>Ctrl+Scroll</b>: Up/Down · <b>Ctrl+Shift+Scroll</b>: Left/Right
           </div>
         </div>
       </div>
@@ -278,9 +323,61 @@
       </div>
 
       <div class="note">
-        <strong>Tip:</strong> Due to Penpot's plugin sandbox, wheel events on the
-        main canvas are controlled by Penpot itself (<code>Ctrl/Cmd + Scroll</code>).
-        Use the pad above for direct wheel-to-zoom without holding modifier keys.
+        Double-click the pad to reset to 100%. Selection: <b id="selCountZoom">0</b> item(s).
+      </div>
+    </div>
+
+    <!-- ALIGN & SPACE TAB -->
+    <div id="panel-align" class="panel">
+      <div class="card">
+        <div class="section-title">Exact Gap Spacing (px)</div>
+        <div class="row" style="margin-bottom: 6px;">
+          <input type="number" id="gapInput" value="40" step="1" />
+          <button class="btn primary" id="btnSpaceH">Space H</button>
+          <button class="btn primary" id="btnSpaceV">Space V</button>
+        </div>
+        <div class="grid-5">
+          <button class="btn" data-gap="0">0</button>
+          <button class="btn" data-gap="16">16</button>
+          <button class="btn" data-gap="24">24</button>
+          <button class="btn" data-gap="40">40</button>
+          <button class="btn" data-gap="80">80</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Align & Distribute</div>
+        <div class="grid-3" style="margin-bottom: 5px;">
+          <button class="btn" data-ah="left">Left</button>
+          <button class="btn" data-ah="center">Center H</button>
+          <button class="btn" data-ah="right">Right</button>
+          <button class="btn" data-av="top">Top</button>
+          <button class="btn" data-av="center">Center V</button>
+          <button class="btn" data-av="bottom">Bottom</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnDistH">Distribute H</button>
+          <button class="btn" id="btnDistV">Distribute V</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Quick Nudge</div>
+        <div class="row" style="margin-bottom: 8px; justify-content: center;">
+          <button class="btn" id="nudgeModeSmall" style="max-width:90px;">Small (<span id="nSmallLbl">1</span>px)</button>
+          <button class="btn" id="nudgeModeBig" style="max-width:90px;">Big (<span id="nBigLbl">8</span>px)</button>
+        </div>
+        <div class="nudge-grid">
+          <div></div>
+          <button class="btn" data-nudge="0,-1">↑</button>
+          <div></div>
+          <button class="btn" data-nudge="-1,0">←</button>
+          <div class="hint" style="display:flex;align-items:center;justify-content:center;" id="nActiveLbl">1px</div>
+          <button class="btn" data-nudge="1,0">→</button>
+          <div></div>
+          <button class="btn" data-nudge="0,1">↓</button>
+          <div></div>
+        </div>
       </div>
     </div>
 
@@ -292,6 +389,42 @@
         <button class="btn" id="btnRefreshFrames">Refresh</button>
       </div>
       <div id="boardsList" class="boards-list"></div>
+    </div>
+
+    <!-- TOOLS TAB -->
+    <div id="panel-tools" class="panel">
+      <div class="card">
+        <div class="section-title">Smart Bulk Rename</div>
+        <div class="row" style="margin-bottom: 5px;">
+          <input type="text" id="renamePrefix" placeholder="Prefix" />
+          <input type="text" id="renameSuffix" placeholder="Suffix" />
+        </div>
+        <div class="row" style="margin-bottom: 7px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap;">
+            <input type="checkbox" id="renameNum" /> Number
+          </label>
+          <input type="number" id="renameStart" value="1" title="Start number" style="max-width:60px;" />
+          <input type="number" id="renamePad" value="2" min="0" max="4" title="Zero pad" style="max-width:56px;" />
+          <button class="btn primary" id="btnRename">Apply</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Quick Select by Type</div>
+        <div class="grid-4">
+          <button class="btn" data-seltype="board">Boards</button>
+          <button class="btn" data-seltype="text">Text</button>
+          <button class="btn" data-seltype="rectangle">Rects</button>
+          <button class="btn" data-seltype="image">Images</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Selection Colors (click to copy)</div>
+        <div id="colorsGrid" class="colors-grid">
+          <span class="hint">Select shapes to inspect fill colors.</span>
+        </div>
+      </div>
     </div>
 
     <!-- SETTINGS TAB -->
@@ -307,10 +440,21 @@
 
         <div class="field">
           <div class="field-label">
-            <span>Pan Drag Speed</span>
+            <span>Pan Drag / Scroll Speed</span>
             <span id="panVal">1.0×</span>
           </div>
           <input type="range" id="panRange" min="0.5" max="3" step="0.1" value="1" />
+        </div>
+
+        <div class="row" style="margin-bottom: 8px;">
+          <div class="field" style="flex:1;margin:0;">
+            <span style="font-size:11px;font-weight:600;">Small Nudge</span>
+            <input type="number" id="nudgeSmallInput" value="1" min="1" />
+          </div>
+          <div class="field" style="flex:1;margin:0;">
+            <span style="font-size:11px;font-weight:600;">Big Nudge</span>
+            <input type="number" id="nudgeBigInput" value="8" min="1" />
+          </div>
         </div>
 
         <div class="toggle-row">
@@ -322,10 +466,11 @@
       <button class="btn" id="btnResetSettings">Reset Defaults</button>
 
       <div class="note">
-        Settings are saved inside Penpot via <code>localStorage</code>. Add more
-        tabs here anytime (quick export, nudge presets, alignment tools).
+        Saved in Penpot <code>localStorage</code>. Hosted on GitHub Pages — updates auto-load when you push to <code>main</code>.
       </div>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <script>
       const params = new URLSearchParams(window.location.search);
@@ -335,6 +480,17 @@
 
       let currentBoards = [];
       let currentBoardIdx = -1;
+      let activeNudge = 1;
+      let currentSettings = { sensitivity: 0.14, panSpeed: 1, invertScroll: false, nudgeSmall: 1, nudgeBig: 8 };
+
+      let toastTimer;
+      function showToast(text) {
+        const el = document.getElementById('toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+      }
 
       // Tabs
       document.querySelectorAll('.tab').forEach((btn) => {
@@ -347,20 +503,31 @@
         });
       });
 
-      // Zoom pad (wheel to zoom + drag to pan)
+      // Zoom pad with Figma-style scroll modifiers
       const zoomPad = document.getElementById('zoomPad');
       zoomPad.addEventListener(
         'wheel',
         (e) => {
           e.preventDefault();
-          send({ type: 'wheel-zoom', deltaY: e.deltaY });
+          const inv = currentSettings.invertScroll ? -1 : 1;
+          if (e.ctrlKey && e.shiftKey) {
+            // Ctrl + Shift + Scroll => horizontal pan
+            send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
+          } else if (e.ctrlKey) {
+            // Ctrl + Scroll => vertical pan
+            send({ type: 'pan', dx: 0, dy: e.deltaY * inv });
+          } else if (e.shiftKey) {
+            // Shift + Scroll => horizontal pan
+            send({ type: 'pan', dx: e.deltaY * inv, dy: 0 });
+          } else {
+            // Plain Scroll => smooth zoom
+            send({ type: 'wheel-zoom', deltaY: e.deltaY });
+          }
         },
         { passive: false }
       );
 
-      let dragging = false;
-      let lastX = 0;
-      let lastY = 0;
+      let dragging = false, lastX = 0, lastY = 0;
       zoomPad.addEventListener('pointerdown', (e) => {
         dragging = true;
         lastX = e.clientX;
@@ -375,20 +542,52 @@
         lastY = e.clientY;
         send({ type: 'pan', dx, dy });
       });
-      zoomPad.addEventListener('pointerup', () => {
-        dragging = false;
-      });
+      zoomPad.addEventListener('pointerup', () => { dragging = false; });
       zoomPad.addEventListener('dblclick', () => send({ type: 'zoom-reset' }));
 
-      // Controls
+      // Zoom controls
       document.getElementById('btnZoomIn').onclick = () => send({ type: 'step-zoom', direction: 'in' });
       document.getElementById('btnZoomOut').onclick = () => send({ type: 'step-zoom', direction: 'out' });
       document.getElementById('btnReset').onclick = () => send({ type: 'zoom-reset' });
       document.getElementById('btnFitAll').onclick = () => send({ type: 'zoom-fit-all' });
       document.getElementById('btnFitSel').onclick = () => send({ type: 'zoom-selection' });
-
       document.querySelectorAll('[data-zoom]').forEach((btn) => {
-        btn.addEventListener('click', () => send({ type: 'set-zoom', zoom: Number(btn.dataset.zoom) }));
+        btn.onclick = () => send({ type: 'set-zoom', zoom: Number(btn.dataset.zoom) });
+      });
+
+      // Gap spacing
+      const gapInput = document.getElementById('gapInput');
+      document.getElementById('btnSpaceH').onclick = () => send({ type: 'space-gap', axis: 'h', gap: Number(gapInput.value) });
+      document.getElementById('btnSpaceV').onclick = () => send({ type: 'space-gap', axis: 'v', gap: Number(gapInput.value) });
+      document.querySelectorAll('[data-gap]').forEach((btn) => {
+        btn.onclick = () => { gapInput.value = btn.dataset.gap; };
+      });
+
+      // Align & Distribute
+      document.querySelectorAll('[data-ah]').forEach((btn) => {
+        btn.onclick = () => send({ type: 'align-h', dir: btn.dataset.ah });
+      });
+      document.querySelectorAll('[data-av]').forEach((btn) => {
+        btn.onclick = () => send({ type: 'align-v', dir: btn.dataset.av });
+      });
+      document.getElementById('btnDistH').onclick = () => send({ type: 'distribute-h' });
+      document.getElementById('btnDistV').onclick = () => send({ type: 'distribute-v' });
+
+      // Nudge
+      const nActiveLbl = document.getElementById('nActiveLbl');
+      document.getElementById('nudgeModeSmall').onclick = () => {
+        activeNudge = currentSettings.nudgeSmall || 1;
+        nActiveLbl.textContent = `${activeNudge}px`;
+      };
+      document.getElementById('nudgeModeBig').onclick = () => {
+        activeNudge = currentSettings.nudgeBig || 8;
+        nActiveLbl.textContent = `${activeNudge}px`;
+      };
+      document.querySelectorAll('[data-nudge]').forEach((btn) => {
+        btn.onclick = () => {
+          const [dx, dy] = btn.dataset.nudge.split(',').map(Number);
+          send({ type: 'nudge', dx, dy, step: activeNudge });
+        };
       });
 
       // Frames
@@ -411,7 +610,6 @@
           list.appendChild(item);
         });
       }
-
       document.getElementById('btnRefreshFrames').onclick = () => send({ type: 'refresh-boards' });
       document.getElementById('btnPrevFrame').onclick = () => {
         if (!currentBoards.length) return;
@@ -424,19 +622,67 @@
         send({ type: 'focus-board', boardId: currentBoards[currentBoardIdx].id });
       };
 
+      // Tools
+      document.getElementById('btnRename').onclick = () => {
+        send({
+          type: 'bulk-rename',
+          prefix: document.getElementById('renamePrefix').value,
+          suffix: document.getElementById('renameSuffix').value,
+          autoNumber: document.getElementById('renameNum').checked,
+          startAt: document.getElementById('renameStart').value,
+          pad: document.getElementById('renamePad').value,
+        });
+      };
+
+      document.querySelectorAll('[data-seltype]').forEach((btn) => {
+        btn.onclick = () => send({ type: 'select-by-type', shapeType: btn.dataset.seltype });
+      });
+
+      function renderColors(colors) {
+        const grid = document.getElementById('colorsGrid');
+        grid.innerHTML = '';
+        if (!colors || !colors.length) {
+          grid.innerHTML = '<span class="hint">Select shapes to inspect fill colors.</span>';
+          return;
+        }
+        colors.forEach((hex) => {
+          const btn = document.createElement('button');
+          btn.className = 'swatch';
+          btn.innerHTML = `<span class="swatch-dot" style="background:${hex}"></span><span>${hex}</span>`;
+          btn.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(hex);
+              showToast(`Copied ${hex}`);
+            } catch (_) {
+              showToast(hex);
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+
       // Settings
       const sensRange = document.getElementById('sensRange');
       const sensVal = document.getElementById('sensVal');
       const panRange = document.getElementById('panRange');
       const panVal = document.getElementById('panVal');
       const invertToggle = document.getElementById('invertToggle');
+      const nudgeSmallInput = document.getElementById('nudgeSmallInput');
+      const nudgeBigInput = document.getElementById('nudgeBigInput');
 
       function applySettingsUI(s) {
-        sensRange.value = s.sensitivity;
-        sensVal.textContent = Number(s.sensitivity).toFixed(2);
-        panRange.value = s.panSpeed;
-        panVal.textContent = `${Number(s.panSpeed).toFixed(1)}×`;
-        invertToggle.checked = !!s.invertScroll;
+        currentSettings = { ...currentSettings, ...s };
+        sensRange.value = currentSettings.sensitivity;
+        sensVal.textContent = Number(currentSettings.sensitivity).toFixed(2);
+        panRange.value = currentSettings.panSpeed;
+        panVal.textContent = `${Number(currentSettings.panSpeed).toFixed(1)}×`;
+        invertToggle.checked = !!currentSettings.invertScroll;
+        nudgeSmallInput.value = currentSettings.nudgeSmall;
+        nudgeBigInput.value = currentSettings.nudgeBig;
+        document.getElementById('nSmallLbl').textContent = currentSettings.nudgeSmall;
+        document.getElementById('nBigLbl').textContent = currentSettings.nudgeBig;
+        activeNudge = currentSettings.nudgeSmall;
+        nActiveLbl.textContent = `${activeNudge}px`;
       }
 
       function emitSettings() {
@@ -444,6 +690,8 @@
           sensitivity: Number(sensRange.value),
           panSpeed: Number(panRange.value),
           invertScroll: invertToggle.checked,
+          nudgeSmall: Math.max(1, Number(nudgeSmallInput.value) || 1),
+          nudgeBig: Math.max(1, Number(nudgeBigInput.value) || 8),
         };
         applySettingsUI(s);
         send({ type: 'save-settings', settings: s });
@@ -452,11 +700,18 @@
       sensRange.addEventListener('input', emitSettings);
       panRange.addEventListener('input', emitSettings);
       invertToggle.addEventListener('change', emitSettings);
+      nudgeSmallInput.addEventListener('change', emitSettings);
+      nudgeBigInput.addEventListener('change', emitSettings);
       document.getElementById('btnResetSettings').onclick = () => send({ type: 'reset-settings' });
 
-      // Incoming messages from plugin sandbox
+      // Incoming messages
       function setZoomLabel(zoom) {
         document.getElementById('zoomValue').textContent = `${Math.round((zoom || 1) * 100)}%`;
+      }
+      function setSelectionUI(count, colors) {
+        document.getElementById('btnFitSel').disabled = !count;
+        document.getElementById('selCountZoom').textContent = count || 0;
+        if (colors !== undefined) renderColors(colors);
       }
 
       window.addEventListener('message', (event) => {
@@ -464,20 +719,22 @@
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'state') {
           setZoomLabel(msg.zoom);
-          document.getElementById('btnFitSel').disabled = !msg.selectionCount;
+          setSelectionUI(msg.selectionCount, msg.colors);
           if (msg.settings) applySettingsUI(msg.settings);
           if (msg.theme) document.documentElement.dataset.theme = msg.theme;
           renderBoards(msg.boards);
         } else if (msg.type === 'zoom') {
           setZoomLabel(msg.zoom);
         } else if (msg.type === 'selection') {
-          document.getElementById('btnFitSel').disabled = !msg.selectionCount;
+          setSelectionUI(msg.selectionCount, msg.colors);
         } else if (msg.type === 'boards') {
           renderBoards(msg.boards);
         } else if (msg.type === 'settings') {
           applySettingsUI(msg.settings);
         } else if (msg.type === 'theme') {
           document.documentElement.dataset.theme = msg.theme;
+        } else if (msg.type === 'toast') {
+          showToast(msg.text);
         }
       });
 
